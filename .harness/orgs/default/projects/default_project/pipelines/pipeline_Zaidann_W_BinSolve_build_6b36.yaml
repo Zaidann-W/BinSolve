@@ -1,0 +1,37 @@
+pipeline:
+  id: pipeline_Zaidann_W_BinSolve_build_6b36
+  name: pipeline_Zaidann_W_BinSolve_build_6b36
+  stages:
+    - name: Build and Test
+      id: build_and_test
+      runtime: cloud
+      platform:
+        os: linux
+        arch: amd64
+      clone:
+        enabled: true
+      cache:
+        enabled: true
+      steps:
+        - name: Setup Python and Install Dependencies
+          id: setup_python
+          run:
+            shell: bash
+            script: |-
+              python3 --version
+              pip install --upgrade pip
+              pip install -e ".[dev]"
+        - name: Test
+          id: test
+          run:
+            shell: bash
+            script: |-
+              export CI=true
+              mkdir -p .harness/reports
+              pytest --junitxml=.harness/reports/junit.xml
+            report:
+              type: junit
+              paths:
+                - .harness/reports/junit.xml
+  tags:
+    onboarding: "true"
